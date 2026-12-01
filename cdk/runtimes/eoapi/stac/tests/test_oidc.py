@@ -38,7 +38,6 @@ def private_key() -> rsa.RSAPrivateKey:
 def oidc_env(monkeypatch: pytest.MonkeyPatch, private_key: rsa.RSAPrivateKey) -> None:
     """Enable auth and mock OIDC discovery + JWKS"""
     monkeypatch.setenv("MAAP_AUTH_OIDC_DISCOVERY_URL", DISCOVERY_URL)
-    monkeypatch.setenv("MAAP_AUTH_UPSTREAM_URL", "https://stac.example")
     monkeypatch.setenv("MAAP_AUTH_ALLOWED_JWT_AUDIENCES", "account")
 
     enforce = sys.modules["stac_auth_proxy.middleware.EnforceAuthMiddleware"]
@@ -112,6 +111,15 @@ def test_cors_preflight_is_answered_without_a_token(client: TestClient) -> None:
     )
     assert response.status_code == 200
     assert "Authorization" in response.headers["access-control-allow-headers"]
+    assert response.headers["access-control-allow-origin"] in ("*", ORIGIN)
+
+
+def test_auth_rejections_carry_cors_headers(client: TestClient) -> None:
+    # Without the outermost CORS layer the browser cannot read the 401 and
+    # reports a generic CORS error instead
+    response = client.get("/collections", headers={"Origin": ORIGIN})
+    assert response.status_code == 401
+    assert response.headers["access-control-allow-origin"] in ("*", ORIGIN)
 
 
 def test_expired_token_is_rejected(client: TestClient, private_key) -> None:

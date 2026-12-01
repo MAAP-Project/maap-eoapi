@@ -293,7 +293,6 @@ if (catalog.links.length !== 2 || catalog.links[0].rel !== "data") {{
                     "Variables": assertions.Match.object_like(
                         {
                             "MAAP_AUTH_OIDC_DISCOVERY_URL": discovery_url,
-                            "MAAP_AUTH_UPSTREAM_URL": "https://internal-stac.example.com",
                             "MAAP_AUTH_ALLOWED_JWT_AUDIENCES": "account",
                         }
                     )
