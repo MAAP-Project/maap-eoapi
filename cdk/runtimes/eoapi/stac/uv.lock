@@ -277,7 +277,7 @@ dev = [
 requires-dist = [
     { name = "mangum", specifier = "==0.22.0" },
     { name = "pydantic-settings", specifier = ">=2.14.2,<3" },
-    { name = "stac-fastapi-pgstac", extras = ["catalogs"], specifier = "==6.3.1" },
+    { name = "stac-fastapi-pgstac", extras = ["catalogs"], specifier = "==7.2.0" },
     { name = "starlette-cramjam", specifier = ">=0.4,<0.8" },
 ]
 
@@ -289,18 +289,20 @@ dev = [
 
 [[package]]
 name = "fastapi"
-version = "0.136.1"
+version = "0.163.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
+    { name = "anyio" },
+    { name = "opentelemetry-api" },
     { name = "pydantic" },
     { name = "starlette" },
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5d/45/c130091c2dfa061bbfe3150f2a5091ef1adf149f2a8d2ae769ecaf6e99a2/fastapi-0.136.1.tar.gz", hash = "sha256:7af665ad7acfa0a3baf8983d393b6b471b9da10ede59c60045f49fbc89a0fa7f", size = 397448, upload-time = "2026-04-23T16:49:44.046Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bf/2f/d173f9bf5aba1285067ff47fd06b7e35bb922e3a1e52588fb7b31319d4ad/fastapi-0.163.2.tar.gz", hash = "sha256:e605c4c9b94be78b43aa8239a62ccf7b6684346cdc9e053633feab0ab21b87c7", size = 547696, upload-time = "2026-11-17T18:29:03.57Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5a/ff/2e4eca3ade2c22fe1dea7043b8ee9dabe47753349eb1b56a202de8af6349/fastapi-0.136.1-py3-none-any.whl", hash = "sha256:a6e9d7eeada96c93a4d69cb03836b44fa34e2854accb7244a1ece36cd4781c3f", size = 117683, upload-time = "2026-04-23T16:49:42.437Z" },
+    { url = "https://files.pythonhosted.org/packages/58/ef/bf79bc47e914dfabc56657bb6a2d33340b1faa5a514b0b92e842aa088d1e/fastapi-0.163.2-py3-none-any.whl", hash = "sha256:825a8fdd18d7bfcb1b86735e9805c59b7400d55c4060d3df5331b62ae452f004", size = 154717, upload-time = "2026-11-17T18:29:02.025Z" },
 ]
 
 [[package]]
@@ -488,6 +490,18 @@ wheels = [
 ]
 
 [[package]]
+name = "opentelemetry-api"
+version = "1.45.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/19/14/cf3a6b6448849656e1e5f4e2101f3988dc6789724050096aba1bc5ccf592/opentelemetry_api-1.45.2.tar.gz", hash = "sha256:d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4", size = 73277, upload-time = "2026-10-29T17:29:37.888Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl", hash = "sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34", size = 60335, upload-time = "2026-10-29T17:29:06.955Z" },
+]
+
+[[package]]
 name = "orjson"
 version = "3.11.9"
 source = { registry = "https://pypi.org/simple" }
@@ -650,16 +664,17 @@ wheels = [
 
 [[package]]
 name = "pydantic-settings"
-version = "2.15.0"
+version = "2.16.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
     { name = "python-dotenv" },
+    { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/68/ca/31c57507b13119d7d3cfa1576dad2911a4861e3be07b579395f4e9d393f9/pydantic_settings-2.15.0.tar.gz", hash = "sha256:694b793e84f766ba76a90ebdefc01d0a9a045dab0382bee70393da93712ad117", size = 261253, upload-time = "2026-08-07T09:24:57.419Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d0/31/21d21e0e38a8f5f7a7f0cde22820117b6d17d6bc36f348129527f915d7f4/pydantic_settings-2.16.2.tar.gz", hash = "sha256:3dc08ffabed2bbd5dc2dd55ead7b78b4e4c5cd776aecd04310db5f1224caaf46", size = 309225, upload-time = "2026-10-28T11:14:28.066Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/a4/2bffa9f8e804325a09867f0e9d30795c80ea9f8d62560bd1b6ad6220eb2f/pydantic_settings-2.15.0-py3-none-any.whl", hash = "sha256:0ba092c291c94baceb5eff768aa0d56400a457585bc0175925a5a5510303da42", size = 69413, upload-time = "2026-08-07T09:24:55.839Z" },
+    { url = "https://files.pythonhosted.org/packages/39/88/4131c51ff87b7cd7f82a1194d0c0a2b7ca68c72d9da04c3b7e69ab91a79f/pydantic_settings-2.16.2-py3-none-any.whl", hash = "sha256:8d523e5c129b097686bde019bd6109bff53f4c8c3f63f1ddf9933ffa42e5ab4f", size = 81994, upload-time = "2026-10-28T11:14:26.716Z" },
 ]
 
 [[package]]
@@ -673,7 +688,7 @@ wheels = [
 
 [[package]]
 name = "pytest"
-version = "9.1.1"
+version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "colorama", marker = "sys_platform == 'win32'" },
@@ -682,9 +697,9 @@ dependencies = [
     { name = "pluggy" },
     { name = "pygments" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e4/47/b9efed96c114afcfa3c9d3fe98a76a1d14c74a9e266d397cf6eb64be5e01/pytest-9.1.1.tar.gz", hash = "sha256:1088fbde8f2b49d95a549a195707afa7a76a3ce9bcadc26b6d71f0ffda5fe313", size = 1636369, upload-time = "2026-06-19T10:58:32.857Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedeac2ec51abc1f8cae4fee4ec63899a0999016229a0f2a/pytest-9.2.0.tar.gz", hash = "sha256:97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b", size = 1797555, upload-time = "2026-10-27T21:30:20.728Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl", hash = "sha256:37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c", size = 386536, upload-time = "2026-06-19T10:58:31.347Z" },
+    { url = "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl", hash = "sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588", size = 411776, upload-time = "2026-10-27T21:30:19.131Z" },
 ]
 
 [[package]]
@@ -698,20 +713,20 @@ wheels = [
 
 [[package]]
 name = "stac-fastapi-api"
-version = "6.3.0"
+version = "7.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "brotli-asgi" },
     { name = "stac-fastapi-types" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/c3/f1a90eb385cf9cc98b03894a86bc93b3fee3abcbd52aa3f068c9cf165c11/stac_fastapi_api-6.3.0.tar.gz", hash = "sha256:d4d093dae4b13da8228eadae11ab2d9f438a22078b0559c5c39533ce1195926a", size = 11648, upload-time = "2026-06-22T12:24:31.517Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/aa/8d/af65b1255f7e1f86ed3eb3f6c4d21a03f791f0ae77349a09ccf2f97760ac/stac_fastapi_api-7.1.1.tar.gz", hash = "sha256:4615d2bb1901ff0bdde94f291367d0e52e8dc8bb20bc18b6ba40d01c711770b3", size = 12728, upload-time = "2026-11-02T11:16:09.054Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cd/c7/9ef9e8365d70123da82cccfa85271dfa6038abecc1b70894634ffa177b3d/stac_fastapi_api-6.3.0-py3-none-any.whl", hash = "sha256:767b281f606f13d242b3834e6a0ed50cc2c7d0022184613ab7613750dd2a4d3a", size = 13981, upload-time = "2026-06-22T12:24:32.281Z" },
+    { url = "https://files.pythonhosted.org/packages/df/ec/3007f9f85682a975c29a0c25f27bc33c76adb05ccd45008009cbf0f6597d/stac_fastapi_api-7.1.1-py3-none-any.whl", hash = "sha256:2e7f657fa8e6ec1b65ecd472a6e560ad12e6b3cfc2c29a4c188f5cba13eb5f62", size = 15355, upload-time = "2026-11-02T11:16:08.099Z" },
 ]
 
 [[package]]
 name = "stac-fastapi-catalogs-extension"
-version = "0.4.0"
+version = "1.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "attrs" },
@@ -723,31 +738,32 @@ dependencies = [
     { name = "starlette" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b2/be/cf32efcd012713c2ed76c5bac085cbeb86f2f2ae0a7fc02f83d26d31666f/stac_fastapi_catalogs_extension-0.4.0.tar.gz", hash = "sha256:4a70f39d21ade1f5091e08e9eeafe81f2803c8bd7ff954e656c774c7c2bf6af6", size = 19237, upload-time = "2026-06-09T05:11:14.946Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/21/17/1b26804ed465f279b493d37b4545f00aecc324f79868420aa07b04b65384/stac_fastapi_catalogs_extension-1.1.0.tar.gz", hash = "sha256:4afb2f55bee78f489abb0d5cd3143a47a2a198f60eb4c9a937d593d3bee8288f", size = 30865, upload-time = "2026-11-18T03:19:29.231Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/df/4143692edd68113a135c35694d5b87701dba9b857592157bc9215f10aa0a/stac_fastapi_catalogs_extension-0.4.0-py3-none-any.whl", hash = "sha256:ea2b0e35d12f99550f61e57587d5c37e9b4783ab2c01b8431e41933999ac4f75", size = 14043, upload-time = "2026-06-09T05:11:13.716Z" },
+    { url = "https://files.pythonhosted.org/packages/06/45/54073b2f830260db10912f15f37c9da4de4761405d4b7052af4981bb0567/stac_fastapi_catalogs_extension-1.1.0-py3-none-any.whl", hash = "sha256:f095bcfa71f66f8593e18f55854c160a81eef15884067c09d7e3dc68cc330920", size = 19864, upload-time = "2026-11-18T03:19:27.115Z" },
 ]
 
 [[package]]
 name = "stac-fastapi-extensions"
-version = "6.3.0"
+version = "7.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "stac-fastapi-api" },
     { name = "stac-fastapi-types" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b7/cd/3e70da182a38ead9e59604dffa286d3440fbd8810f8fef2dd841a02b177c/stac_fastapi_extensions-6.3.0.tar.gz", hash = "sha256:79f941bb7aa7f6a4e3c19da8deacda1dee42f19c596360f5ce9a9f9ecde214d8", size = 17508, upload-time = "2026-06-22T12:24:30.101Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d7/59/cf89c1e988c091db16cea003ce29668e39af6588b576d8302d7befa05c86/stac_fastapi_extensions-7.1.1.tar.gz", hash = "sha256:4d4d0b48bc9dd93e2c1a797dd58f0748f1e93cba27504926a4a9195463fc7932", size = 18766, upload-time = "2026-11-02T11:16:06.794Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6d/f1/7db9d54208a64c013727de149a4cc33da0f9c9fd47ac7170ade63bf6e12c/stac_fastapi_extensions-6.3.0-py3-none-any.whl", hash = "sha256:d4c541dff1e2a2b7997c01b676fce0c4cd1c82faa88630efe3da3f976a738b24", size = 34854, upload-time = "2026-06-22T12:24:28.972Z" },
+    { url = "https://files.pythonhosted.org/packages/64/51/4ec787269fd429121fab2e160a06a60137ceec40c6bc31381179330cefc6/stac_fastapi_extensions-7.1.1-py3-none-any.whl", hash = "sha256:af3f8c571579130e673a10d820824bdbed4af583885e5aaf5ef5935a7bcde02b", size = 35876, upload-time = "2026-11-02T11:16:05.884Z" },
 ]
 
 [[package]]
 name = "stac-fastapi-pgstac"
-version = "6.3.1"
+version = "7.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "asyncpg" },
     { name = "attrs" },
+    { name = "brotli" },
     { name = "brotli-asgi" },
     { name = "buildpg" },
     { name = "cql2" },
@@ -761,9 +777,9 @@ dependencies = [
     { name = "stac-fastapi-extensions" },
     { name = "stac-fastapi-types" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/eb/63/05b32c6ddcc1873fc3823685fedf34e23daeebfd0f4195b376ba8445ed5a/stac_fastapi_pgstac-6.3.1.tar.gz", hash = "sha256:ae65272eb5d99e1bcc9f89cfe5297c9404672bb0b4ab3ca4c749f65abf3b2cf3", size = 35811, upload-time = "2026-06-24T09:32:29.405Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/4c/27369106aa19b8b417303c2a371f8b383e81d09af736a34721252714a027/stac_fastapi_pgstac-7.2.0.tar.gz", hash = "sha256:00bc724eeb02f90e43a1b55ab572d37801392fed248ceeb8c872d7ee90dee462", size = 38515, upload-time = "2026-10-26T13:51:58.162Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/42/b7/f913004b3fc2bd2641174b846f56bdb9ece87766df2cbb683ad812a3c09d/stac_fastapi_pgstac-6.3.1-py3-none-any.whl", hash = "sha256:db90ae212969225471236cf3b09e5d2b15a92af980f7b640402607adba27b585", size = 43073, upload-time = "2026-06-24T09:32:28.337Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/70/1f3d10129eb70ef215ec916dafc244af70573008b67bc2d9fa7b34ee8f88/stac_fastapi_pgstac-7.2.0-py3-none-any.whl", hash = "sha256:38a2f36b4c0e930cdd3f761085fcdfe26086be44df72048b3e44d7e23af97f9b", size = 46081, upload-time = "2026-10-26T13:51:57.248Z" },
 ]
 
 [package.optional-dependencies]
@@ -773,7 +789,7 @@ catalogs = [
 
 [[package]]
 name = "stac-fastapi-types"
-version = "6.3.0"
+version = "7.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "attrs" },
@@ -781,10 +797,11 @@ dependencies = [
     { name = "iso8601" },
     { name = "pydantic-settings" },
     { name = "stac-pydantic" },
+    { name = "starlette" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fa/da/cb950b5b49160991fd96d1874d8106616d92cbacb6dca11dfdc4add44373/stac_fastapi_types-6.3.0.tar.gz", hash = "sha256:7a084f9660f1e61f160f4a4f21a52f8355be4af983c48ed5a77d7f5e024b3509", size = 10617, upload-time = "2026-06-22T12:24:27.5Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e6/a5/e2dd5e6e155cfb5b0cd4fac9c204cd5e553879a55e91f9180fc571ae0db2/stac_fastapi_types-7.1.1.tar.gz", hash = "sha256:41ebd28d16e3cae48bfb98c8be4ea1c4df4027f194f4ffda1684f249c72b37cc", size = 11169, upload-time = "2026-11-02T11:16:03.526Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/63/93/676d73b899a7e3cc639a7a94273e3c2ed3e248aaceba435d91407294ac73/stac_fastapi_types-6.3.0-py3-none-any.whl", hash = "sha256:fcbaa7b3128917bd4f761296d93c13d54696c08f0e7d561c91b12244d2a1047a", size = 13552, upload-time = "2026-06-22T12:24:26.613Z" },
+    { url = "https://files.pythonhosted.org/packages/81/8f/65a4e4a8d29b6f936e0093850af8c827f4507ab1362abb41b9efdc92c40f/stac_fastapi_types-7.1.1-py3-none-any.whl", hash = "sha256:46bd731ae54c7f91b1284a7a73bb937b44f70e5c3fa27f5dd6cfb2280df58826", size = 14139, upload-time = "2026-11-02T11:16:04.495Z" },
 ]
 
 [[package]]
