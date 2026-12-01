@@ -199,7 +199,7 @@ const getters = {{
   toBrowserPath: (url) => url.endsWith("/") ? "/" : "/catalog"
 }};
 
-if (config.catalogTitle !== "DPS User STAC" || config.catalogUrl !== null) {{
+if (config.catalogTitle !== "MAAP DPS User STAC" || config.catalogUrl !== null) {{
   throw new Error("v5 configuration");
 }}
 
