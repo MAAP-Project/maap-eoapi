@@ -11,6 +11,7 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
+from stac_auth_proxy import Settings as ProxySettings
 
 from eoapi.stac.main import (
     CATALOG_TRANSACTION_EXTENSION,
@@ -18,6 +19,7 @@ from eoapi.stac.main import (
     COLLECTION_TRANSACTION_EXTENSION,
     create_app,
 )
+from eoapi.stac.oidc import NON_PROXY_UPSTREAM_URL
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -125,6 +127,21 @@ def test_auth_rejections_carry_cors_headers(client: TestClient) -> None:
 def test_expired_token_is_rejected(client: TestClient, private_key) -> None:
     headers = _token(private_key, exp=int(time.time()) - 10)
     assert client.get("/collections", headers=headers).status_code == 401
+
+
+def test_placeholder_upstream_url_does_not_enable_link_rewriting() -> None:
+    # the proxy adds ProcessLinksMiddleware when the upstream path is not "/"
+    # which would silently rewrite the links in our responses
+    settings = ProxySettings(
+        upstream_url=NON_PROXY_UPSTREAM_URL, oidc_discovery_url=DISCOVERY_URL
+    )
+    assert settings.upstream_url.path == "/"
+
+
+def test_proxy_link_rewriting_is_not_in_the_middleware_stack(app: FastAPI) -> None:
+    middleware_names = {middleware.cls.__name__ for middleware in app.user_middleware}
+    assert "EnforceAuthMiddleware" in middleware_names
+    assert "ProcessLinksMiddleware" not in middleware_names
 
 
 def test_default_has_reads_open(
