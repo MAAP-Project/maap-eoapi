@@ -287,15 +287,6 @@ class PgStacInfra(Stack):
                     "MAAP_AUTH_OIDC_DISCOVERY_URL": stac_api_config.oidc.discovery_url,
                     **(
                         {
-                            "MAAP_AUTH_UPSTREAM_URL": (
-                                f"https://{stac_api_config.custom_domain_name}"
-                            )
-                        }
-                        if stac_api_config.custom_domain_name
-                        else {}
-                    ),
-                    **(
-                        {
                             "MAAP_AUTH_ALLOWED_JWT_AUDIENCES": (
                                 stac_api_config.oidc.allowed_audiences
                             )

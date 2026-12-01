@@ -27,7 +27,6 @@ class OidcAuthSettings(BaseSettings):
     """
 
     oidc_discovery_url: str | None = None
-    upstream_url: str | None = None
     allowed_jwt_audiences: str | None = None
     swagger_client_id: str | None = None
 

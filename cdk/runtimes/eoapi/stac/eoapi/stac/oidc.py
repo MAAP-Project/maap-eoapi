@@ -16,6 +16,14 @@ if TYPE_CHECKING:
 
 HEALTH_CHECK_PATH = r"^/_mgmt/ping$"
 
+# stac-auth-proxy requires an upstream URL, but it only forwards requests to it
+# when run as a gateway. The proxy turns on its link-rewriting
+# middleware (ProcessLinksMiddleware) when the upstream path is not "/" or when a
+# root_path is passed to configure_app. If the API is ever served under a prefix,
+# then we should pass root_path to configure_app below as well. See
+# https://developmentseed.org/stac-auth-proxy/architecture/middleware-stack/
+NON_PROXY_UPSTREAM_URL = "http://localhost"
+
 WRITE_ENDPOINTS: dict[str, list[tuple[str, str]]] = {
     r"^/collections$": [("POST", "stac:collection:create")],
     r"^/collections/([^/]+)$": [
@@ -70,7 +78,7 @@ def configure_oidc_auth(app: FastAPI, api_settings: Settings) -> FastAPI:
 
     configure_app(
         app,
-        upstream_url=settings.upstream_url or "",
+        upstream_url=NON_PROXY_UPSTREAM_URL,
         oidc_discovery_url=settings.oidc_discovery_url,
         allowed_jwt_audiences=settings.allowed_jwt_audiences,
         default_public=False,
