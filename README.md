@@ -39,6 +39,7 @@ Relevant notes:
 - The routes `/_mgmt/ping`, `/api`, `/api.html` and `/docs/oauth2-redirect` are public. Every other route, including the landing page, needs a token, since we want to protect them.
 - Write routes also need scopes: `stac:collection:create|update|delete` and `stac:catalog:create|update|delete`.
 - Basic and bearer auth both use the `Authorization` header, so they can't be combined. Synth should fail if OIDC is on and the transactions mode is set to `basic`, or if a transactions mode is `oidc` without a discovery URL.
+- A custom API domain (`USER_STAC_STAC_API_CUSTOM_DOMAIN_NAME`) is not required for auth to work, but it is recommended. Whichever API address you use, make sure it is configured in Keycloak since the API's exact origin must be listed in the client's redirect URIs and web origins. With a custom domain, you can do this before deploying. Without one, AWS will generate it at the first deploy, so add it to Keycloak after that (and again if the stack is recreated).
 - For issues with configuring auth for the STAC Browser, CloudFront seems to cache the browser files, so invalidate the cache if you still see the old behavior (no login prompt).
 
 #### Keycloak configuration
