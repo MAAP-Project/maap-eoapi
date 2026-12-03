@@ -49,6 +49,11 @@ WRITE_ENDPOINTS: dict[str, list[tuple[str, str]]] = {
 }
 
 
+WRITE_SCOPES: list[str] = sorted(
+    {scope for rules in WRITE_ENDPOINTS.values() for _, scope in rules}
+)
+
+
 def oidc_auth_enabled() -> bool:
     """Checks whether OIDC auth (stac-auth-proxy) is configured"""
     return bool(OidcAuthSettings().oidc_discovery_url)
@@ -94,6 +99,9 @@ def configure_oidc_auth(app: FastAPI, api_settings: Settings) -> FastAPI:
         app.swagger_ui_init_oauth = {
             "clientId": settings.swagger_client_id,
             "usePkceWithAuthorizationCodeGrant": True,
+            # this preselects the write scopes so you don't have to tick them one by
+            # one, and Keycloak will only grant them to users who hold the writer role
+            "scopes": " ".join(WRITE_SCOPES),
         }
 
     allow_headers = list(dict.fromkeys([*api_settings.cors_headers, "Authorization"]))
