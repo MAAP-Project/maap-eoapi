@@ -19,7 +19,7 @@ from eoapi.stac.main import (
     COLLECTION_TRANSACTION_EXTENSION,
     create_app,
 )
-from eoapi.stac.oidc import NON_PROXY_UPSTREAM_URL
+from eoapi.stac.oidc import NON_PROXY_UPSTREAM_URL, WRITE_ENDPOINTS
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -166,6 +166,35 @@ def write_client(oidc_env: None, monkeypatch: pytest.MonkeyPatch) -> TestClient:
         connect_to_database=False,
     )
     return TestClient(app, raise_server_exceptions=False)
+
+
+def test_write_without_the_scope_is_forbidden(
+    write_client: TestClient, private_key
+) -> None:
+    response = write_client.post(
+        "/collections", json={}, headers=_token(private_key, scope="openid email")
+    )
+    assert response.status_code == 403
+    assert "stac:collection:create" in response.json()["detail"]
+
+
+def test_write_with_the_scope_passes_auth(
+    write_client: TestClient, private_key
+) -> None:
+    response = write_client.post(
+        "/collections",
+        json={},
+        headers=_token(private_key, scope="openid stac:collection:create"),
+    )
+    assert response.status_code not in (401, 403)
+
+
+@pytest.mark.usefixtures("oidc_env")
+def test_swagger_preselects_the_write_scopes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MAAP_AUTH_SWAGGER_CLIENT_ID", "maap-stac-browser")
+    app = create_app(enabled_extensions=set(), connect_to_database=False)
+    expected = {scope for rules in WRITE_ENDPOINTS.values() for _, scope in rules}
+    assert set(app.swagger_ui_init_oauth["scopes"].split()) == expected
 
 
 def test_basic_auth_is_not_accepted_for_writes(write_client: TestClient) -> None:
