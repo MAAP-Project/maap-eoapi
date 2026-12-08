@@ -49,6 +49,37 @@ The Keycloak clients and roles are defined in `veda-keycloak`, which is the sour
 - a client matching `USER_STAC_OIDC_SWAGGER_CLIENT_ID`, with `https://<api-domain>/docs/oauth2-redirect` as a redirect URI and the API and browser origins as web origins
 - the audience from `USER_STAC_OIDC_ALLOWED_AUDIENCES`, which Keycloak adds to the token for users with the `reader` role on that client
 
+#### Writing to the API with OIDC
+
+Only users with the `writer` role on `maap-dps-stac` can write. The `stac:*` write scopes are optional scopes on the browser client (`maap-stac-browser`) and each is tied to the `writer` role in Keycloak, so a token only carries them if the user holds `writer` and the login asks for them. In Swagger UI (`/api.html`) the scopes are preselected when you authorize. The STAC Browser will never asks for them (so it stays read-only). A reader-only user can still log in, but their token has no write scopes and a write gets a `403`.
+
+For pipelines and scripts, they can use a service-account client, `maap-dps-stac-writer`, which will have the write scopes by default. Its service account also holds the `reader` and `writer` roles, so its tokens carry the audience and the scopes.
+
+To set up writes:
+
+1. In `veda-keycloak`, add the `maap-dps-stac-writer` client and its service account, and provide its secret as `MAAP_DPS_STAC_WRITER_CLIENT_SECRET`.
+2. Set `USER_STAC_COLLECTION_TRANSACTIONS_AUTH_MODE=oidc` and `USER_STAC_CATALOG_TRANSACTIONS_AUTH_MODE=oidc`, and redeploy. OIDC must be on, and `basic` can't be used at the same time.
+3. Request a token with the client-credentials grant and send it as a bearer token:
+
+```bash
+TOKEN=$(curl -s -X POST "$KEYCLOAK_ISSUER/protocol/openid-connect/token" \
+  -d grant_type=client_credentials \
+  -d client_id=maap-dps-stac-writer \
+  -d client_secret="$WRITER_CLIENT_SECRET" | jq -r .access_token)
+
+curl -X POST "https://<api-domain>/collections" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @collection.json
+```
+
+##### Troubleshooting
+
+- `KEYCLOAK_ISSUER` is the realm URL, which is the discovery URL without `/.well-known/openid-configuration`
+- Tokens expire, so request a new one for each batch of writes
+- A `403` means the token is valid but is missing the scope for that route (see the scope list above)
+- A `401` with "Invalid token audience" means the service account lacks `reader`
+
 ## DPS-generated STAC items
 
 The DPS item generator assigns unregistered items to collections named
