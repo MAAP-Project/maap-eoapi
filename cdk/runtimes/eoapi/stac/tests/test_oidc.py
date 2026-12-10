@@ -84,7 +84,6 @@ def test_reads_require_a_token(client: TestClient) -> None:
 
 
 def test_landing_page_requires_a_token(client: TestClient) -> None:
-    # The landing page lists per-user catalogs (usernames), so it stays private
     assert client.get("/").status_code == 401
 
 
