@@ -83,6 +83,11 @@ def test_reads_require_a_token(client: TestClient) -> None:
     assert response.json() == {"detail": "Not authenticated"}
 
 
+def test_landing_page_requires_a_token(client: TestClient) -> None:
+    # The landing page lists per-user catalogs (usernames), so it stays private
+    assert client.get("/").status_code == 401
+
+
 def test_valid_token_is_accepted(client: TestClient, private_key) -> None:
     response = client.get("/collections", headers=_token(private_key))
     assert response.status_code not in (401, 403)

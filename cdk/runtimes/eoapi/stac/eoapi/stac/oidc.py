@@ -15,7 +15,6 @@ if TYPE_CHECKING:
     from stac_fastapi.pgstac.config import Settings
 
 HEALTH_CHECK_PATH = r"^/_mgmt/ping$"
-LANDING_PAGE_PATH = r"^/$"
 
 # stac-auth-proxy requires an upstream URL, but it only forwards requests to it
 # when run as a gateway. The proxy turns on its link-rewriting
@@ -63,11 +62,10 @@ def oidc_auth_enabled() -> bool:
 def configure_oidc_auth(app: FastAPI, api_settings: Settings) -> FastAPI:
     """Requires a valid OIDC bearer token on every route when auth is enabled.
 
-    It uses ``default_public=False`` so reads are protected as well: conformance,
-    collections and catalogs need a token. Only the landing page (``/``), the
-    ``/_mgmt/ping`` health check and the OpenAPI spec and docs pages (``/api``,
-    ``/api.html``) are public. Write routes additionally require the scopes in
-    ``WRITE_ENDPOINTS``.
+    It uses ``default_public=False`` so reads are protected as well: the landing
+    page and conformance need a token. Only the ``/_mgmt/ping`` health check and
+    the OpenAPI spec and docs pages (``/api``, ``/api.html``) are public. Write
+    routes additionally require the scopes in ``WRITE_ENDPOINTS``.
     """
     settings = OidcAuthSettings()
     if not settings.oidc_discovery_url:
@@ -75,7 +73,6 @@ def configure_oidc_auth(app: FastAPI, api_settings: Settings) -> FastAPI:
 
     public_endpoints = {
         HEALTH_CHECK_PATH: ["GET"],
-        LANDING_PAGE_PATH: ["GET"],
         rf"^{re.escape(api_settings.openapi_url)}$": ["GET"],
         rf"^{re.escape(api_settings.docs_url)}$": ["GET"],
     }
