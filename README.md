@@ -21,6 +21,65 @@ User STAC catalog configuration:
 - `USER_STAC_CATALOG_TRANSACTIONS_AUTH_MODE=basic` enables catalog write routes and selects the supported auth mode. Catalog write routes require catalogs to stay enabled.
 - `USER_STAC_CATALOG_TRANSACTIONS_AUTH_SECRET_ARN` can point at an existing auth secret.
 
+### User-controlled access to DPS STAC API (Keycloak / OIDC)
+
+By default the user STAC API is open for reads. Setting the variable `USER_STAC_OIDC_DISCOVERY_URL` will turn on
+[stac-auth-proxy](https://developmentseed.org/stac-auth-proxy/) inside the STAC Lambda, which
+requires a valid Keycloak bearer token on every route.
+
+Relevant Variables for deployment:
+
+- `USER_STAC_OIDC_DISCOVERY_URL` is the realm's `.well-known/openid-configuration` URL. Setting it turns user-controlled access on.
+- `USER_STAC_OIDC_ALLOWED_AUDIENCES` is a comma-separated list of accepted token `aud` values, for example `maap-dps-stac`. This should be set because leaving it unset does not skip the check, and tokens that carry an `aud` are rejected. This audience value should match what is configured in the Keycloak client.
+- `USER_STAC_OIDC_SWAGGER_CLIENT_ID` is the public Keycloak client used by the Swagger UI at `/api.html` and by the user STAC Browser login, for example `maap-stac-browser`. It is required when the discovery URL is set. The CDK stack writes this value and the discovery URL into the browser's `authConfig` at synth time
+- `USER_STAC_COLLECTION_TRANSACTIONS_AUTH_MODE=oidc` and `USER_STAC_CATALOG_TRANSACTIONS_AUTH_MODE=oidc` enable the write routes with bearer scopes instead of Basic auth.
+
+Relevant notes:
+
+- The routes `/_mgmt/ping`, `/api`, `/api.html` and `/docs/oauth2-redirect` are public. Every other route, including the landing page, needs a token, since we want to protect them.
+- Write routes also need scopes: `stac:collection:create|update|delete` and `stac:catalog:create|update|delete`.
+- Basic and bearer auth both use the `Authorization` header, so they can't be combined. Synth should fail if OIDC is on and the transactions mode is set to `basic`, or if a transactions mode is `oidc` without a discovery URL.
+- A custom API domain (`USER_STAC_STAC_API_CUSTOM_DOMAIN_NAME`) is not required for auth to work, but it is recommended. Whichever API address you use, make sure it is configured in Keycloak since the API's exact origin must be listed in the client's redirect URIs and web origins. With a custom domain, you can do this before deploying. Without one, AWS will generate it at the first deploy, so add it to Keycloak after that (and again if the stack is recreated).
+- For issues with configuring auth for the STAC Browser, CloudFront seems to cache the browser files, so invalidate the cache if you still see the old behavior (no login prompt).
+
+#### Keycloak configuration
+
+The Keycloak clients and roles are defined in `veda-keycloak`, which is the source of truth: [dev](https://github.com/NASA-IMPACT/veda-keycloak/blob/main/keycloak-config-cli/config/dev/maap.yml) and [prod](https://github.com/NASA-IMPACT/veda-keycloak/blob/main/keycloak-config-cli/config/prod/maap.yml). When turning on user-controlled access, this API expects:
+
+- a client matching `USER_STAC_OIDC_SWAGGER_CLIENT_ID`, with `https://<api-domain>/docs/oauth2-redirect` as a redirect URI and the API and browser origins as web origins
+- the audience from `USER_STAC_OIDC_ALLOWED_AUDIENCES`, which Keycloak adds to the token for users with the `reader` role on that client
+
+#### Writing to the API with OIDC
+
+Only users with the `writer` role on `maap-dps-stac` can write. The `stac:*` write scopes are optional scopes on the browser client (`maap-stac-browser`) and each is tied to the `writer` role in Keycloak, so a token only carries them if the user holds `writer` and the login asks for them. In Swagger UI (`/api.html`) the scopes are preselected when you authorize. The STAC Browser will never asks for them (so it stays read-only). A reader-only user can still log in, but their token has no write scopes and a write gets a `403`.
+
+For pipelines and scripts, they can use a service-account client, `maap-dps-stac-writer`, which will have the write scopes by default. Its service account also holds the `reader` and `writer` roles, so its tokens carry the audience and the scopes.
+
+To set up writes:
+
+1. In `veda-keycloak`, add the `maap-dps-stac-writer` client and its service account, and provide its secret as `MAAP_DPS_STAC_WRITER_CLIENT_SECRET`.
+2. Set `USER_STAC_COLLECTION_TRANSACTIONS_AUTH_MODE=oidc` and `USER_STAC_CATALOG_TRANSACTIONS_AUTH_MODE=oidc`, and redeploy. OIDC must be on, and `basic` can't be used at the same time.
+3. Request a token with the client-credentials grant and send it as a bearer token:
+
+```bash
+TOKEN=$(curl -s -X POST "$KEYCLOAK_ISSUER/protocol/openid-connect/token" \
+  -d grant_type=client_credentials \
+  -d client_id=maap-dps-stac-writer \
+  -d client_secret="$WRITER_CLIENT_SECRET" | jq -r .access_token)
+
+curl -X POST "https://<api-domain>/collections" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @collection.json
+```
+
+##### Troubleshooting
+
+- `KEYCLOAK_ISSUER` is the realm URL, which is the discovery URL without `/.well-known/openid-configuration`
+- Tokens expire, so request a new one for each batch of writes
+- A `403` means the token is valid but is missing the scope for that route (see the scope list above)
+- A `401` with "Invalid token audience" means the service account lacks `reader`
+
 ## DPS-generated STAC items
 
 The DPS item generator assigns unregistered items to collections named
@@ -220,7 +279,7 @@ For a catalogs-enabled deployment, verify:
 
 - OpenAPI includes read-only catalog routes such as `GET /catalogs`, `GET /catalogs/{catalog_id}`, and catalog-scoped collection/item reads.
 - `GET /` includes `rel="child"` links for listed catalogs so STAC Browser can discover catalog roots.
-- catalog write routes are absent unless `USER_STAC_CATALOG_TRANSACTIONS_AUTH_MODE=basic` is configured.
+- catalog write routes are absent unless `USER_STAC_CATALOG_TRANSACTIONS_AUTH_MODE` is set to `basic` or `oidc`.
 
 The deployment includes a public STAC Browser and, when
 `USER_STAC_BROWSER_CUSTOM_DOMAIN_NAME` and `USER_STAC_BROWSER_CERTIFICATE_ARN` are

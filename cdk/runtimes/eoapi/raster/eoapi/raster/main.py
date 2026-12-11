@@ -73,6 +73,16 @@ app.include_router(mosaic.router, prefix="/mosaics/{mosaic_id}", tags=["MosaicJS
 app.include_router(custom_mosaic_router)
 
 
+# Hide the listing of registered searches in order to prevent anyone from
+# browsining what has been registered
+LISTING_PATHS = {"/searches/", "/searches/list"}
+app.router.routes = [
+    route
+    for route in app.router.routes
+    if getattr(route, "path", None) not in LISTING_PATHS
+]
+
+
 @app.middleware("http")
 async def redirect_legacy_collection_routes(request: Request, call_next):
     """Redirect old collection paths before native pgSTAC dependencies run."""
