@@ -85,7 +85,6 @@ from eoapi.raster.main import app
             "/collections/c-1/WebMercatorQuad/map.html",
         ),
         ("POST", "/mosaic/register?token=a%2Fb", "/searches/register?token=a%2Fb"),
-        ("GET", "/mosaic/list", "/searches/"),
         ("GET", "/mosaic/search-1/info", "/searches/search-1/info"),
         (
             "GET",
@@ -148,6 +147,24 @@ def test_legacy_redirects_resolve_through_native_routes(
         assert response.status_code != 404
     else:
         assert response.status_code == expected_status
+
+
+@pytest.mark.parametrize("path", ["/searches/", "/searches/list", "/mosaic/list"])
+def test_search_listing_is_not_available(path):
+    """Anyone can reach the raster API, so it must not list registered searches."""
+    response = TestClient(app, raise_server_exceptions=False).get(
+        path, follow_redirects=True
+    )
+
+    assert response.status_code == 404
+
+
+def test_search_listing_routes_are_not_in_the_openapi_spec():
+    paths = TestClient(app).get("/api").json()["paths"]
+    assert "/searches/" not in paths
+    assert "/searches/list" not in paths
+    # tiles for a known search id are what shared tile URLs use, so they stay
+    assert any(p.startswith("/searches/{search_id}/") for p in paths)
 
 
 def test_canonical_collection_paths_are_not_compatibility_redirects():
