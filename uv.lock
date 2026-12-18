@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 
 [[package]]
@@ -437,7 +437,7 @@ dev = [
 requires-dist = [
     { name = "aws-cdk-lib", specifier = "==2.275.0" },
     { name = "constructs", specifier = "==10.8.1" },
-    { name = "eoapi-cdk", specifier = ">=11.8.3" },
+    { name = "eoapi-cdk", specifier = ">=11.8.2" },
     { name = "pydantic", specifier = ">=2.14.2" },
     { name = "pydantic-settings", specifier = ">=2.16.2" },
     { name = "pyyaml", specifier = ">=6.0" },
