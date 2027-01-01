@@ -18,8 +18,8 @@ dynamic = ["version"]
 dependencies = [
     "mangum==0.22.0",
     "pydantic-settings>=2.14.2,<3",
-    "stac-fastapi-pgstac[catalogs]==6.3.1",
-    "starlette-cramjam>=0.4,<0.8",
+    "stac-fastapi-pgstac[catalogs]==7.4.0",
+    "starlette-cramjam>=0.4,<0.9",
 ]
 
 [build-system]
